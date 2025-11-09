@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史记录 - YouTube to Bilibili</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-youtube"></i> YouTube to Bilibili
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="bi bi-house-door"></i> 主页
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="history.html">
+                            <i class="bi bi-clock-history"></i> 历史记录
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="settings.html">
+                            <i class="bi bi-gear"></i> 设置
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- 统计卡片 -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary shadow">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-collection"></i> 总计</h5>
+                        <h2 class="mb-0" id="totalCount">0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success shadow">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-check-circle"></i> 已完成</h5>
+                        <h2 class="mb-0" id="completedCount">0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-danger shadow">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-x-circle"></i> 失败</h5>
+                        <h2 class="mb-0" id="failedCount">0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning shadow">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-hourglass-split"></i> 处理中</h5>
+                        <h2 class="mb-0" id="processingCount">0</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 搜索和筛选 -->
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="text" class="form-control" id="searchInput" 
+                                   placeholder="搜索标题、YouTube ID或BV号...">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="statusFilter">
+                            <option value="all">全部状态</option>
+                            <option value="completed">已完成</option>
+                            <option value="failed">失败</option>
+                            <option value="processing">处理中</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-primary w-100" id="searchBtn">
+                            <i class="bi bi-search"></i> 搜索
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 历史记录表格 -->
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-table"></i> 处理记录</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>标题</th>
+                                <th>YouTube ID</th>
+                                <th>Bilibili BV号</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- 数据将通过JavaScript动态加载 -->
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">加载中...</span>
+                                    </div>
+                                    <p class="mt-3 text-muted">加载历史记录...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer">
+                <nav>
+                    <ul class="pagination justify-content-center mb-0" id="pagination">
+                        <!-- 分页将动态生成 -->
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- 详情Modal -->
+    <div class="modal fade" id="detailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-info-circle"></i> 详细信息</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="detailModalBody">
+                    <!-- 详情内容将动态加载 -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast通知 -->
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div id="liveToast" class="toast" role="alert">
+            <div class="toast-header">
+                <i class="bi bi-bell-fill text-primary me-2"></i>
+                <strong class="me-auto">通知</strong>
+                <small class="text-muted">刚刚</small>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastMessage">
+                消息内容
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-light text-center text-muted py-3 mt-5">
+        <div class="container">
+            <p class="mb-0">YouTube to Bilibili © 2025</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        // 页面加载时获取历史记录
+        let currentPage = 1;
+        const perPage = 20;
+
+        async function loadHistory(page = 1, status = 'all') {
+            try {
+                const response = await API.getHistory(page, perPage, status);
+                const data = response.data;
+                
+                renderHistoryTable(data.records);
+                renderPagination(data.total, data.page, data.per_page);
+            } catch (error) {
+                showToast('加载历史记录失败: ' + error.message, 'danger');
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const response = await API.getHistoryStats();
+                const stats = response.data;
+                
+                document.getElementById('totalCount').textContent = stats.total;
+                document.getElementById('completedCount').textContent = stats.completed;
+                document.getElementById('failedCount').textContent = stats.failed;
+                document.getElementById('processingCount').textContent = stats.processing;
+            } catch (error) {
+                console.error('加载统计失败:', error);
+            }
+        }
+
+        function renderHistoryTable(records) {
+            const tbody = document.getElementById('historyTableBody');
+            
+            if (records.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox" style="font-size: 48px;"></i>
+                            <p class="mt-3">暂无记录</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = records.map(record => `
+                <tr>
+                    <td>${record.id}</td>
+                    <td>${record.title || 'N/A'}</td>
+                    <td><code>${record.youtube_id}</code></td>
+                    <td>${record.bilibili_bvid ? `<a href="https://www.bilibili.com/video/${record.bilibili_bvid}" target="_blank">${record.bilibili_bvid}</a>` : 'N/A'}</td>
+                    <td>${getStatusBadge(record.status)}</td>
+                    <td>${new Date(record.created_at).toLocaleString('zh-CN')}</td>
+                    <td>
+                        <button class="btn btn-sm btn-info" onclick="showDetail(${record.id})">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteRecord(${record.id})">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderPagination(total, current, perPage) {
+            const totalPages = Math.ceil(total / perPage);
+            const pagination = document.getElementById('pagination');
+            
+            let html = '';
+            for (let i = 1; i <= totalPages; i++) {
+                html += `
+                    <li class="page-item ${i === current ? 'active' : ''}">
+                        <a class="page-link" href="#" onclick="loadHistory(${i}); return false;">${i}</a>
+                    </li>
+                `;
+            }
+            
+            pagination.innerHTML = html;
+        }
+
+        function getStatusBadge(status) {
+            const badges = {
+                'completed': '<span class="badge bg-success">已完成</span>',
+                'failed': '<span class="badge bg-danger">失败</span>',
+                'processing': '<span class="badge bg-warning">处理中</span>',
+                'pending': '<span class="badge bg-secondary">等待中</span>'
+            };
+            return badges[status] || '<span class="badge bg-secondary">未知</span>';
+        }
+
+        async function showDetail(id) {
+            try {
+                const response = await API.getHistoryDetail(id);
+                const record = response.data.record;
+                
+                const modalBody = document.getElementById('detailModalBody');
+                modalBody.innerHTML = `
+                    <table class="table">
+                        <tr><th>ID</th><td>${record.id}</td></tr>
+                        <tr><th>标题</th><td>${record.title || 'N/A'}</td></tr>
+                        <tr><th>YouTube ID</th><td><code>${record.youtube_id}</code></td></tr>
+                        <tr><th>YouTube URL</th><td><a href="${record.youtube_url}" target="_blank">${record.youtube_url}</a></td></tr>
+                        <tr><th>Bilibili BV号</th><td>${record.bilibili_bvid || 'N/A'}</td></tr>
+                        <tr><th>时长</th><td>${record.duration ? Math.floor(record.duration / 60) + '分' + (record.duration % 60) + '秒' : 'N/A'}</td></tr>
+                        <tr><th>文件大小</th><td>${record.file_size ? (record.file_size / 1024 / 1024).toFixed(2) + ' MB' : 'N/A'}</td></tr>
+                        <tr><th>状态</th><td>${getStatusBadge(record.status)}</td></tr>
+                        <tr><th>创建时间</th><td>${new Date(record.created_at).toLocaleString('zh-CN')}</td></tr>
+                        <tr><th>完成时间</th><td>${record.completed_at ? new Date(record.completed_at).toLocaleString('zh-CN') : 'N/A'}</td></tr>
+                    </table>
+                `;
+                
+                new bootstrap.Modal(document.getElementById('detailModal')).show();
+            } catch (error) {
+                showToast('加载详情失败: ' + error.message, 'danger');
+            }
+        }
+
+        async function deleteRecord(id) {
+            if (!confirm('确定要删除此记录吗？')) return;
+            
+            try {
+                await API.deleteHistoryRecord(id);
+                showToast('删除成功', 'success');
+                loadHistory(currentPage);
+                loadStats();
+            } catch (error) {
+                showToast('删除失败: ' + error.message, 'danger');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('liveToast');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = message;
+            toast.className = `toast border-${type}`;
+            new bootstrap.Toast(toast).show();
+        }
+
+        // 搜索功能
+        document.getElementById('searchBtn').addEventListener('click', async () => {
+            const keyword = document.getElementById('searchInput').value.trim();
+            if (!keyword) {
+                loadHistory(1);
+                return;
+            }
+            
+            try {
+                const response = await API.searchHistory(keyword);
+                renderHistoryTable(response.data.records);
+            } catch (error) {
+                showToast('搜索失败: ' + error.message, 'danger');
+            }
+        });
+
+        // 状态筛选
+        document.getElementById('statusFilter').addEventListener('change', (e) => {
+            loadHistory(1, e.target.value);
+        });
+
+        // 初始加载
+        loadHistory();
+        loadStats();
+        setInterval(loadStats, 30000); // 每30秒更新统计
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,64 @@
+# YouTube to Bilibili Video Sync Tool - Dependencies
+
+# YouTube video downloader
+yt-dlp>=2023.12.30
+
+# Bilibili API
+bilibili-api-python>=16.2.0
+
+# HTTP requests
+requests>=2.31.0
+
+# Scheduling
+schedule>=1.2.0
+
+# Environment variables
+python-dotenv>=1.0.0
+
+# Logging
+loguru>=0.7.2
+
+# Progress bars
+tqdm>=4.66.0
+
+# JSON handling
+orjson>=3.9.10
+
+# Async support
+aiohttp>=3.9.0
+aiofiles>=23.2.1
+
+# 字幕生成和翻译（可选）
+# openai-whisper>=20231117  # 语音识别生成字幕（约 2GB 模型，按需安装）
+argostranslate>=1.9.0       # Argos Translate 本地翻译（完全离线，不需要网络）
+edge-tts>=7.2.0             # Edge TTS 中文配音（需要网络，质量高）
+
+# GPU加速支持
+torch>=2.0.0                # PyTorch for GPU support
+torchaudio>=2.0.0           # Audio processing
+nvidia-ml-py>=12.535.0      # NVIDIA GPU monitoring (替代pynvml)
+
+# Web框架
+Flask>=3.0.0                # Web framework
+Flask-SocketIO>=5.3.0       # WebSocket support
+Flask-CORS>=4.0.0           # CORS handling
+python-socketio>=5.10.0     # Socket.io client
+
+# 数据库
+SQLAlchemy>=2.0.0           # ORM
+alembic>=1.12.0             # Database migrations
+
+# AI服务
+openai>=1.0.0               # OpenAI API
+anthropic>=0.7.0            # Claude API
+Pillow>=10.0.0              # Image processing
+
+# 内容安全（可选）
+# baidu-aip>=4.16.0         # 百度内容审核
+
+# 工具库
+python-Levenshtein>=0.21.0  # String similarity
+jieba>=0.42.1               # Chinese word segmentation
+scikit-learn>=1.3.0         # Machine learning utilities
+psutil>=5.9.0               # System and process utilities
+

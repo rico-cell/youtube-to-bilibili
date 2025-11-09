@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>WebSocket连接测试</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        #messages { background: white; padding: 15px; border-radius: 5px; max-height: 400px; overflow-y: auto; }
+        .message { padding: 5px; margin: 3px 0; border-left: 3px solid #007bff; padding-left: 10px; }
+    </style>
+</head>
+<body>
+    <h1>🔧 WebSocket连接测试</h1>
+    
+    <div id="connectionStatus" class="status info">正在连接...</div>
+    
+    <h3>📡 接收到的消息：</h3>
+    <div id="messages"></div>
+    
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+        const statusDiv = document.getElementById('connectionStatus');
+        const messagesDiv = document.getElementById('messages');
+        
+        function addMessage(msg, type = 'info') {
+            const div = document.createElement('div');
+            div.className = 'message';
+            div.innerHTML = `<strong>[${new Date().toLocaleTimeString()}]</strong> ${msg}`;
+            messagesDiv.insertBefore(div, messagesDiv.firstChild);
+        }
+        
+        // 连接WebSocket
+        const socket = io(window.location.origin);
+        
+        socket.on('connect', () => {
+            statusDiv.className = 'status success';
+            statusDiv.textContent = '✅ WebSocket已连接！';
+            addMessage('✅ WebSocket连接成功');
+            console.log('WebSocket connected');
+        });
+        
+        socket.on('disconnect', () => {
+            statusDiv.className = 'status error';
+            statusDiv.textContent = '❌ WebSocket已断开';
+            addMessage('❌ WebSocket断开连接');
+            console.log('WebSocket disconnected');
+        });
+        
+        socket.on('connected', (data) => {
+            addMessage('📨 收到connected事件: ' + JSON.stringify(data));
+        });
+        
+        socket.on('progress', (data) => {
+            addMessage('📊 收到progress事件: ' + JSON.stringify(data), 'progress');
+            console.log('Progress:', data);
+        });
+        
+        socket.on('completed', (data) => {
+            addMessage('✅ 收到completed事件: ' + JSON.stringify(data), 'complete');
+            console.log('Completed:', data);
+        });
+        
+        socket.on('error', (data) => {
+            addMessage('❌ 收到error事件: ' + JSON.stringify(data), 'error');
+            console.log('Error:', data);
+        });
+        
+        // 监听所有事件
+        socket.onAny((eventName, ...args) => {
+            console.log('Event:', eventName, args);
+            addMessage(`📡 事件: ${eventName} - ${JSON.stringify(args)}`);
+        });
+        
+        addMessage('🔄 WebSocket测试页面已加载');
+        addMessage('💡 提示: 在主页面提交任务后，此页面会显示所有WebSocket消息');
+    </script>
+</body>
+</html>
+

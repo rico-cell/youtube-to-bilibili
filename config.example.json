@@ -1,0 +1,47 @@
+{
+  "bilibili": {
+    "sessdata": "",
+    "bili_jct": "",
+    "buvid3": "",
+    "dedeuserid": "",
+    "ac_time_value": ""
+  },
+  "download": {
+    "output_dir": "./downloads",
+    "quality": "best",
+    "format": "mp4",
+    "max_concurrent_downloads": 3,
+    "retry_attempts": 3
+  },
+  "upload": {
+    "max_retries": 3,
+    "retry_delay": 5,
+    "chunk_size": 5242880
+  },
+  "schedule": {
+    "enabled": false,
+    "interval_hours": 24,
+    "channels": []
+  },
+  "metadata": {
+    "preserve_tags": true,
+    "preserve_description": true,
+    "max_description_length": 2000,
+    "max_tags": 10,
+    "default_tid": 171,
+    "translate_tags": false
+  },
+  "logging": {
+    "level": "INFO",
+    "file": "./logs/app.log",
+    "max_size_mb": 10,
+    "backup_count": 5
+  },
+  "proxy": {
+    "enabled": false,
+    "http": "http://127.0.0.1:7890",
+    "https": "http://127.0.0.1:7890",
+    "note": "如果需要使用代理访问 YouTube 或 Edge TTS，请设置 enabled 为 true 并填入代理地址"
+  }
+}
+

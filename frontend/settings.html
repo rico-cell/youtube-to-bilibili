@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设置 - YouTube to Bilibili</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-youtube"></i> YouTube to Bilibili
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="bi bi-house-door"></i> 主页
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="history.html">
+                            <i class="bi bi-clock-history"></i> 历史记录
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="settings.html">
+                            <i class="bi bi-gear"></i> 设置
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <!-- GPU状态卡片 -->
+            <div class="col-md-12 mb-4">
+                <div class="card shadow">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="bi bi-gpu-card"></i> GPU状态</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="gpuInfo">
+                            <div class="text-center">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">检查中...</span>
+                                </div>
+                                <p class="mt-3">正在检查GPU状态...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <!-- 代理设置 -->
+                <div class="card shadow">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="bi bi-globe"></i> 代理设置</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="proxyEnabled">
+                            <label class="form-check-label" for="proxyEnabled">
+                                启用代理
+                            </label>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="proxyHttp" class="form-label">HTTP代理</label>
+                            <input type="text" class="form-control" id="proxyHttp" 
+                                   placeholder="http://127.0.0.1:7890">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="proxyHttps" class="form-label">HTTPS代理</label>
+                            <input type="text" class="form-control" id="proxyHttps" 
+                                   placeholder="http://127.0.0.1:7890">
+                        </div>
+                        
+                        <button class="btn btn-primary" id="saveProxyBtn">
+                            <i class="bi bi-save"></i> 保存代理设置
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <!-- 去重设置 -->
+                <div class="card shadow">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="bi bi-shield-check"></i> 去重设置</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="checkLocal">
+                            <label class="form-check-label" for="checkLocal">
+                                检查本地数据库
+                            </label>
+                        </div>
+                        
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="checkBilibili">
+                            <label class="form-check-label" for="checkBilibili">
+                                检查Bilibili
+                            </label>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="similarityThreshold" class="form-label">
+                                相似度阈值: <span id="thresholdValue">0.85</span>
+                            </label>
+                            <input type="range" class="form-range" id="similarityThreshold" 
+                                   min="0.5" max="1.0" step="0.05" value="0.85">
+                        </div>
+                        
+                        <button class="btn btn-primary" id="saveDedupBtn">
+                            <i class="bi bi-save"></i> 保存去重设置
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <!-- GPU设置 -->
+                <div class="card shadow">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="bi bi-lightning"></i> GPU设置</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="gpuEnabled">
+                            <label class="form-check-label" for="gpuEnabled">
+                                启用GPU加速
+                            </label>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="gpuDevice" class="form-label">设备</label>
+                            <select class="form-select" id="gpuDevice">
+                                <option value="cuda">CUDA (NVIDIA GPU)</option>
+                                <option value="cpu">CPU</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="batchSize" class="form-label">批处理大小</label>
+                            <input type="number" class="form-control" id="batchSize" 
+                                   value="8" min="1" max="32">
+                        </div>
+                        
+                        <button class="btn btn-primary" id="saveGpuBtn">
+                            <i class="bi bi-save"></i> 保存GPU设置
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <!-- 内容过滤设置 -->
+                <div class="card shadow">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0"><i class="bi bi-funnel"></i> 内容过滤</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="filterEnabled">
+                            <label class="form-check-label" for="filterEnabled">
+                                启用内容过滤
+                            </label>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="minViews" class="form-label">最小观看量</label>
+                            <input type="number" class="form-control" id="minViews" 
+                                   value="10000" min="0">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="minDuration" class="form-label">最短时长（秒）</label>
+                            <input type="number" class="form-control" id="minDuration" 
+                                   value="180" min="0">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="maxDuration" class="form-label">最长时长（秒）</label>
+                            <input type="number" class="form-control" id="maxDuration" 
+                                   value="1200" min="0">
+                        </div>
+                        
+                        <button class="btn btn-primary" id="saveFilterBtn">
+                            <i class="bi bi-save"></i> 保存过滤设置
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 连接测试 -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-plugin"></i> 连接测试</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <input type="text" class="form-control" id="testUrl" 
+                               placeholder="输入YouTube URL测试连接...">
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-success w-100" id="testConnectionBtn">
+                            <i class="bi bi-check-circle"></i> 测试连接
+                        </button>
+                    </div>
+                </div>
+                <div id="testResult" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast通知 -->
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div id="liveToast" class="toast" role="alert">
+            <div class="toast-header">
+                <i class="bi bi-bell-fill text-primary me-2"></i>
+                <strong class="me-auto">通知</strong>
+                <small class="text-muted">刚刚</small>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastMessage">
+                消息内容
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-light text-center text-muted py-3 mt-5">
+        <div class="container">
+            <p class="mb-0">YouTube to Bilibili © 2025</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        // 加载设置
+        async function loadSettings() {
+            try {
+                const response = await API.getSettings();
+                const config = response.data.config;
+                
+                // 代理设置
+                document.getElementById('proxyEnabled').checked = config.proxy?.enabled || false;
+                document.getElementById('proxyHttp').value = config.proxy?.http || '';
+                document.getElementById('proxyHttps').value = config.proxy?.https || '';
+                
+                // 去重设置
+                document.getElementById('checkLocal').checked = config.deduplication?.check_local !== false;
+                document.getElementById('checkBilibili').checked = config.deduplication?.check_bilibili !== false;
+                document.getElementById('similarityThreshold').value = config.deduplication?.similarity_threshold || 0.85;
+                updateThresholdValue();
+                
+                // GPU设置
+                document.getElementById('gpuEnabled').checked = config.gpu?.enabled !== false;
+                document.getElementById('gpuDevice').value = config.gpu?.device || 'cuda';
+                document.getElementById('batchSize').value = config.gpu?.batch_size || 8;
+                
+                // 内容过滤
+                document.getElementById('filterEnabled').checked = config.content_filter?.enabled || false;
+                document.getElementById('minViews').value = config.content_filter?.min_views || 10000;
+                document.getElementById('minDuration').value = config.content_filter?.min_duration || 180;
+                document.getElementById('maxDuration').value = config.content_filter?.max_duration || 1200;
+                
+            } catch (error) {
+                showToast('加载设置失败: ' + error.message, 'danger');
+            }
+        }
+
+        // 加载GPU信息
+        async function loadGPUInfo() {
+            try {
+                const response = await API.getGPUInfo();
+                const gpuDiv = document.getElementById('gpuInfo');
+                
+                if (response.data.available) {
+                    const info = response.data.info;
+                    gpuDiv.innerHTML = `
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>GPU名称:</strong> ${info.name}</p>
+                                <p><strong>显存总量:</strong> ${info.memory_total_gb} GB</p>
+                                <p><strong>已用显存:</strong> ${info.memory_used_gb} GB</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>可用显存:</strong> ${info.memory_free_gb} GB</p>
+                                <p><strong>GPU使用率:</strong> ${info.gpu_utilization_percent}%</p>
+                                <p><strong>温度:</strong> ${info.temperature_celsius}°C</p>
+                            </div>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" role="progressbar" 
+                                 style="width: ${info.memory_percent}%">${info.memory_percent}%</div>
+                        </div>
+                    `;
+                } else {
+                    gpuDiv.innerHTML = `
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i> GPU不可用或未检测到
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('gpuInfo').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-x-circle"></i> 加载GPU信息失败: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // 保存代理设置
+        document.getElementById('saveProxyBtn').addEventListener('click', async () => {
+            try {
+                await API.updateProxySettings({
+                    enabled: document.getElementById('proxyEnabled').checked,
+                    http: document.getElementById('proxyHttp').value,
+                    https: document.getElementById('proxyHttps').value
+                });
+                showToast('代理设置已保存', 'success');
+            } catch (error) {
+                showToast('保存失败: ' + error.message, 'danger');
+            }
+        });
+
+        // 保存去重设置
+        document.getElementById('saveDedupBtn').addEventListener('click', async () => {
+            try {
+                await API.updateSettings('deduplication', 'check_local', 
+                    document.getElementById('checkLocal').checked);
+                await API.updateSettings('deduplication', 'check_bilibili', 
+                    document.getElementById('checkBilibili').checked);
+                await API.updateSettings('deduplication', 'similarity_threshold', 
+                    parseFloat(document.getElementById('similarityThreshold').value));
+                showToast('去重设置已保存', 'success');
+            } catch (error) {
+                showToast('保存失败: ' + error.message, 'danger');
+            }
+        });
+
+        // 保存GPU设置
+        document.getElementById('saveGpuBtn').addEventListener('click', async () => {
+            try {
+                await API.updateSettings('gpu', 'enabled', 
+                    document.getElementById('gpuEnabled').checked);
+                await API.updateSettings('gpu', 'device', 
+                    document.getElementById('gpuDevice').value);
+                await API.updateSettings('gpu', 'batch_size', 
+                    parseInt(document.getElementById('batchSize').value));
+                showToast('GPU设置已保存', 'success');
+            } catch (error) {
+                showToast('保存失败: ' + error.message, 'danger');
+            }
+        });
+
+        // 保存过滤设置
+        document.getElementById('saveFilterBtn').addEventListener('click', async () => {
+            try {
+                await API.updateSettings('content_filter', 'enabled', 
+                    document.getElementById('filterEnabled').checked);
+                await API.updateSettings('content_filter', 'min_views', 
+                    parseInt(document.getElementById('minViews').value));
+                await API.updateSettings('content_filter', 'min_duration', 
+                    parseInt(document.getElementById('minDuration').value));
+                await API.updateSettings('content_filter', 'max_duration', 
+                    parseInt(document.getElementById('maxDuration').value));
+                showToast('过滤设置已保存', 'success');
+            } catch (error) {
+                showToast('保存失败: ' + error.message, 'danger');
+            }
+        });
+
+        // 测试连接
+        document.getElementById('testConnectionBtn').addEventListener('click', async () => {
+            const url = document.getElementById('testUrl').value.trim();
+            if (!url) {
+                showToast('请输入YouTube URL', 'warning');
+                return;
+            }
+            
+            const resultDiv = document.getElementById('testResult');
+            resultDiv.innerHTML = '<div class="spinner-border text-primary" role="status"></div> 测试中...';
+            
+            try {
+                const response = await API.testConnection(url);
+                if (response.data.reachable) {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i> 连接成功！<br>
+                            <small>视频标题: ${response.data.title}</small>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="bi bi-x-circle"></i> 连接失败<br>
+                            <small>${response.data.error}</small>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-x-circle"></i> 测试失败: ${error.message}
+                    </div>
+                `;
+            }
+        });
+
+        // 相似度滑块更新
+        document.getElementById('similarityThreshold').addEventListener('input', updateThresholdValue);
+        
+        function updateThresholdValue() {
+            const value = document.getElementById('similarityThreshold').value;
+            document.getElementById('thresholdValue').textContent = value;
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('liveToast');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = message;
+            toast.className = `toast border-${type}`;
+            new bootstrap.Toast(toast).show();
+        }
+
+        // 初始化
+        loadSettings();
+        loadGPUInfo();
+        setInterval(loadGPUInfo, 30000); // 每30秒更新GPU状态
+    </script>
+</body>
+</html>
+
