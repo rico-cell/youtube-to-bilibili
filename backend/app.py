@@ -99,12 +99,14 @@ from backend.api.upload import upload_bp
 from backend.api.history import history_bp
 from backend.api.settings import settings_bp
 from backend.api.tasks import tasks_bp
+from backend.api.n8n import n8n_bp
 
 app.register_blueprint(video_bp, url_prefix='/api/video')
 app.register_blueprint(upload_bp, url_prefix='/api/upload')
 app.register_blueprint(history_bp, url_prefix='/api/history')
 app.register_blueprint(settings_bp, url_prefix='/api/settings')
 app.register_blueprint(tasks_bp, url_prefix='/api/tasks')
+app.register_blueprint(n8n_bp, url_prefix='/api/n8n')
 
 # 设置WebSocket处理器
 setup_socketio_handlers(socketio)

@@ -293,7 +293,7 @@ def start_task_async(task_id, youtube_url, options=None):
             logger.info(f"  说明: 完整的中文配音视频（画面+中文语音+中文字幕）")
             logger.success(f"=" * 60)
             
-            broadcast_complete(socketio, task_id, {
+            result_data = {
                 **upload_result,
                 'title': bilibili_metadata['title'],
                 'original_video': video_path,
@@ -302,13 +302,44 @@ def start_task_async(task_id, youtube_url, options=None):
                 'chinese_subtitle': chinese_subtitle,
                 'chinese_audio': chinese_audio,
                 'has_chinese_dubbing': True
-            })
+            }
+            
+            broadcast_complete(socketio, task_id, result_data)
+            
+            # n8n webhook 回调
+            callback_url = options_dict.get('callback_url')
+            if callback_url:
+                try:
+                    import requests
+                    logger.info(f"[{task_id}] 调用 webhook 回调: {callback_url}")
+                    requests.post(callback_url, json={
+                        'task_id': task_id,
+                        'status': 'completed',
+                        'result': result_data
+                    }, timeout=10)
+                    logger.success(f"[{task_id}] Webhook 回调成功")
+                except Exception as webhook_error:
+                    logger.warning(f"[{task_id}] Webhook 回调失败: {webhook_error}")
             
         except Exception as e:
             logger.error(f"[{task_id}] 任务执行失败: {e}")
             import traceback
             traceback.print_exc()
             broadcast_error(socketio, task_id, str(e))
+            
+            # n8n webhook 回调（失败情况）
+            callback_url = options_dict.get('callback_url')
+            if callback_url:
+                try:
+                    import requests
+                    logger.info(f"[{task_id}] 调用失败 webhook 回调: {callback_url}")
+                    requests.post(callback_url, json={
+                        'task_id': task_id,
+                        'status': 'failed',
+                        'error': str(e)
+                    }, timeout=10)
+                except Exception as webhook_error:
+                    logger.warning(f"[{task_id}] Webhook 回调失败: {webhook_error}")
     
     # 在新线程中启动任务
     thread = threading.Thread(target=run_task, daemon=True)

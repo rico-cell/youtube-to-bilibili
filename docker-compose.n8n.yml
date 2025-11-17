@@ -1,0 +1,98 @@
+version: '3.8'
+
+services:
+  # YouTube to Bilibili API 服务
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ytb-api
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./downloads:/app/downloads
+      - ./logs:/app/logs
+      - ./config.json:/app/config.json:ro
+      - ./models:/app/models
+    environment:
+      - FLASK_HOST=0.0.0.0
+      - FLASK_PORT=5000
+      - FLASK_DEBUG=false
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    networks:
+      - ytb-network
+    depends_on:
+      - db
+
+  # n8n 工作流引擎
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n_workflows:/workflows:ro
+    environment:
+      # 基本认证
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=admin
+      - N8N_BASIC_AUTH_PASSWORD=n8n2024
+      
+      # Webhook 配置
+      - WEBHOOK_URL=http://localhost:5678
+      - N8N_HOST=0.0.0.0
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      
+      # 执行设置
+      - EXECUTIONS_PROCESS=main
+      - EXECUTIONS_TIMEOUT=3600
+      - EXECUTIONS_TIMEOUT_MAX=7200
+      
+      # 日志
+      - N8N_LOG_LEVEL=info
+      
+      # 时区
+      - GENERIC_TIMEZONE=Asia/Shanghai
+      - TZ=Asia/Shanghai
+      
+      # 代理配置（如需访问 YouTube）
+      # - HTTP_PROXY=http://host.docker.internal:7890
+      # - HTTPS_PROXY=http://host.docker.internal:7890
+      # - NO_PROXY=localhost,127.0.0.1,api,db
+    restart: unless-stopped
+    networks:
+      - ytb-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - api
+
+  # PostgreSQL 数据库（可选，用于 n8n 持久化）
+  db:
+    image: postgres:15-alpine
+    container_name: ytb-postgres
+    environment:
+      - POSTGRES_DB=youtube_bilibili
+      - POSTGRES_USER=ytb_user
+      - POSTGRES_PASSWORD=ytb_password_2024
+      - PGDATA=/var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - ytb-network
+    ports:
+      - "5432:5432"
+
+networks:
+  ytb-network:
+    driver: bridge
+
+volumes:
+  n8n_data:
+    driver: local
+  postgres_data:
+    driver: local

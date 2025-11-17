@@ -1,0 +1,312 @@
+{
+  "name": "YouTube to Bilibili - 定时同步频道",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "cron-trigger",
+      "name": "定时触发（每天）",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "url": "=https://www.youtube.com/feeds/videos.xml?channel_id={{ $json.channel_id }}",
+        "method": "GET",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "fetch-rss",
+      "name": "获取频道 RSS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "mode": "jsonToPairedItem"
+      },
+      "id": "parse-xml",
+      "name": "解析 XML",
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "feed.entry",
+        "options": {}
+      },
+      "id": "split-videos",
+      "name": "拆分视频列表",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "dateTime": [
+            {
+              "value1": "={{ $json['yt:videoId'] }}",
+              "operation": "after",
+              "value2": "={{ $now.minus({ days: 7 }) }}"
+            }
+          ]
+        }
+      },
+      "id": "filter-recent",
+      "name": "过滤最近 7 天",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1050, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://api:5000/api/n8n/process_video",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ url: 'https://www.youtube.com/watch?v=' + $json['yt:videoId'], whisper_model: 'base' }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "create-task",
+      "name": "创建处理任务",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1250, 300]
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "minutes"
+      },
+      "id": "wait-between",
+      "name": "等待 5 分钟",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [1450, 300],
+      "webhookId": "wait-between-videos"
+    },
+    {
+      "parameters": {
+        "url": "=http://api:5000/api/n8n/task_status/{{ $json.task_id }}",
+        "method": "GET",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "check-status",
+      "name": "查询任务状态",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1650, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.status }}",
+              "operation": "equals",
+              "value2": "completed"
+            }
+          ]
+        }
+      },
+      "id": "check-completed",
+      "name": "检查是否完成",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1850, 300]
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "id": "wait-status",
+      "name": "等待 30 秒",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [1650, 450],
+      "webhookId": "wait-task-check"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "multiplex",
+        "options": {}
+      },
+      "id": "aggregate-results",
+      "name": "汇总结果",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2,
+      "position": [2050, 300]
+    },
+    {
+      "parameters": {
+        "operation": "aggregateItems",
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "id": "summarize",
+      "name": "生成摘要",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [2250, 300]
+    }
+  ],
+  "connections": {
+    "定时触发（每天）": {
+      "main": [
+        [
+          {
+            "node": "获取频道 RSS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "获取频道 RSS": {
+      "main": [
+        [
+          {
+            "node": "解析 XML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "解析 XML": {
+      "main": [
+        [
+          {
+            "node": "拆分视频列表",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "拆分视频列表": {
+      "main": [
+        [
+          {
+            "node": "过滤最近 7 天",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "过滤最近 7 天": {
+      "main": [
+        [
+          {
+            "node": "创建处理任务",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "创建处理任务": {
+      "main": [
+        [
+          {
+            "node": "等待 5 分钟",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "等待 5 分钟": {
+      "main": [
+        [
+          {
+            "node": "查询任务状态",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "查询任务状态": {
+      "main": [
+        [
+          {
+            "node": "检查是否完成",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "检查是否完成": {
+      "main": [
+        [
+          {
+            "node": "汇总结果",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "等待 30 秒",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "等待 30 秒": {
+      "main": [
+        [
+          {
+            "node": "查询任务状态",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "汇总结果": {
+      "main": [
+        [
+          {
+            "node": "生成摘要",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1",
+  "id": "youtube-to-bilibili-schedule",
+  "meta": {
+    "instanceId": "youtube-to-bilibili"
+  },
+  "tags": []
+}
